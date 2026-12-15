@@ -25,6 +25,10 @@ input[type=text]{width:100%;padding:10px;border:1px solid #cbd2d9;border-radius:
 #sugg li:hover{background:#f0f4f8}
 .sel{margin-top:14px;font-size:15px;padding:10px;background:#f0f4f8;border-radius:6px}
 small{color:#7b8794}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.pager button{padding:8px 14px;border:1px solid #cbd2d9;background:#fff;border-radius:6px;cursor:pointer;font-size:14px}
+.pager button:disabled{opacity:.4;cursor:default}
+#pageinfo{font-size:13px;color:#616e7c}
 </style>
 </head>
 <body>
@@ -42,16 +46,14 @@ small{color:#7b8794}
     <h2>Tâches à valider (exemple)</h2>
     <table>
       <thead><tr><th>Tâche</th><th>Presse (code)</th></tr></thead>
-      <tbody>
-        <tr><td>0000001 | Contrôle aspect visuel | DEMO#000001</td><td>CUN5G</td></tr>
-        <tr><td>0000002 | Réglage | DEMO#000002</td><td>CUD2D</td></tr>
-        <tr><td>0000003 | Changement de moule | DEMO#000003</td><td>CUL5G</td></tr>
-        <tr><td>0000004 | Contrôle aspect visuel | DEMO#000004</td><td>CUU9D</td></tr>
-        <tr><td>0000005 | Réglage | DEMO#000005</td><td>CUS3G</td></tr>
-        <tr><td>0000006 | Changement de moule | DEMO#000006</td><td>CU325</td></tr>
-      </tbody>
+      <tbody id="taches"></tbody>
     </table>
-    <p><small>CU325 est déjà un numéro lisible (rangée 32, position 5) : il n'est pas traduit.</small></p>
+    <div class="pager">
+      <button id="prec">&larr; Page précédente</button>
+      <span id="pageinfo"></span>
+      <button id="suiv">Page suivante &rarr;</button>
+    </div>
+    <p><small>10 tâches par page. Les codes de la page suivante sont traduits eux aussi. CU325 est déjà un numéro lisible (rangée 32, position 5) : il n'est pas traduit.</small></p>
   </div>
 
   <div class="card">
@@ -68,6 +70,30 @@ small{color:#7b8794}
   </div>
 </main>
 <script>
+(function () {
+  var types = ['Contrôle aspect visuel', 'Réglage', 'Changement de moule'];
+  var codes = ['CUN5G','CUD2D','CUL5G','CUU9D','CUS3G','CU325','CUA1G','CUB3D','CUC5G','CUZ9D',
+               'CUH4G','CUK7D','CUM2G','CUP6D','CUR8G','CUT1D','CUV3G','CUW5D','CUX7G','CUY9D','CUE2G','CUF4D','CUG6G'];
+  var taches = codes.map(function (c, i) {
+    var num = ('0000000' + (i + 1)).slice(-7), d = ('000000' + (i + 1)).slice(-6);
+    return { texte: num + ' | ' + types[i % 3] + ' | DEMO#' + d, code: c };
+  });
+  var PAR_PAGE = 10, page = 0, nb = Math.ceil(taches.length / PAR_PAGE);
+  var tb = document.getElementById('taches'), info = document.getElementById('pageinfo');
+  var prec = document.getElementById('prec'), suiv = document.getElementById('suiv');
+  function afficher() {
+    var html = '';
+    taches.slice(page * PAR_PAGE, (page + 1) * PAR_PAGE).forEach(function (t) {
+      html += '<tr><td>' + t.texte + '</td><td>' + t.code + '</td></tr>';
+    });
+    tb.innerHTML = html;
+    info.textContent = 'Page ' + (page + 1) + ' / ' + nb;
+    prec.disabled = page === 0; suiv.disabled = page === nb - 1;
+  }
+  prec.addEventListener('click', function () { if (page > 0) { page--; afficher(); } });
+  suiv.addEventListener('click', function () { if (page < nb - 1) { page++; afficher(); } });
+  afficher();
+})();
 (function () {
   var lettres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', codes = [];
   for (var i = 0; i < lettres.length; i++)
