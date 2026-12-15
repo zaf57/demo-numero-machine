@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo – Traducteur Numéro Machine</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f3f4f6;color:#1f2933}
+header{background:#1f2933;color:#fff;padding:16px 24px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cbd2d9;font-size:13px}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+.banner{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:12px 16px;margin-bottom:20px;font-size:14px}
+.card{background:#fff;border:1px solid #e4e7eb;border-radius:10px;padding:18px;margin-bottom:20px}
+.card h2{margin:0 0 12px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e4e7eb}
+th{color:#616e7c;font-weight:600;font-size:12px;text-transform:uppercase}
+label{display:block;font-size:13px;color:#616e7c;margin-bottom:6px}
+input[type=text]{width:100%;padding:10px;border:1px solid #cbd2d9;border-radius:6px;font-size:15px}
+#sugg{margin:6px 0 0;padding:0;list-style:none;border:1px solid #e4e7eb;border-radius:6px;max-height:190px;overflow:auto}
+#sugg:empty{display:none}
+#sugg li{padding:8px 10px;cursor:pointer;border-bottom:1px solid #f0f2f4}
+#sugg li:hover{background:#f0f4f8}
+.sel{margin-top:14px;font-size:15px;padding:10px;background:#f0f4f8;border-radius:6px}
+small{color:#7b8794}
+</style>
+</head>
+<body>
+<header>
+  <h1>Démo – Traducteur Numéro Machine</h1>
+  <p>Page de démonstration avec des données fictives. Aucune donnée réelle.</p>
+</header>
+<main>
+  <div class="banner">
+    <strong>Sans l'extension</strong>, seuls les codes d'emplacement sont visibles.
+    <strong>Avec l'extension</strong>, le numéro de machine apparaît à côté de chaque code.
+  </div>
+
+  <div class="card">
+    <h2>Tâches à valider (exemple)</h2>
+    <table>
+      <thead><tr><th>Tâche</th><th>Presse (code)</th></tr></thead>
+      <tbody>
+        <tr><td>0000001 | Contrôle aspect visuel | DEMO#000001</td><td>CUN5G</td></tr>
+        <tr><td>0000002 | Réglage | DEMO#000002</td><td>CUD2D</td></tr>
+        <tr><td>0000003 | Changement de moule | DEMO#000003</td><td>CUL5G</td></tr>
+        <tr><td>0000004 | Contrôle aspect visuel | DEMO#000004</td><td>CUU9D</td></tr>
+        <tr><td>0000005 | Réglage | DEMO#000005</td><td>CUS3G</td></tr>
+        <tr><td>0000006 | Changement de moule | DEMO#000006</td><td>CU325</td></tr>
+      </tbody>
+    </table>
+    <p><small>CU325 est déjà un numéro lisible (rangée 32, position 5) : il n'est pas traduit.</small></p>
+  </div>
+
+  <div class="card">
+    <h2>Recherche d'une presse (liste qui se met à jour)</h2>
+    <label for="q">Tape un code, par exemple CUA ou CUZ</label>
+    <input type="text" id="q" autocomplete="off" placeholder="CUA…">
+    <ul id="sugg"></ul>
+    <div class="sel" id="sel">Aucune presse sélectionnée.</div>
+  </div>
+
+  <div class="card">
+    <h2>Plusieurs codes dans une même phrase</h2>
+    <p id="phrase">Déplacer le moule de CUA1G vers CUB3D puis contrôler CUC5G et CUZ9D avant validation.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var lettres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', codes = [];
+  for (var i = 0; i < lettres.length; i++)
+    for (var n = 1; n <= 9; n++) { codes.push('CU' + lettres[i] + n + 'G'); codes.push('CU' + lettres[i] + n + 'D'); }
+  var q = document.getElementById('q'), sugg = document.getElementById('sugg'), sel = document.getElementById('sel');
+  q.addEventListener('input', function () {
+    var v = q.value.trim().toUpperCase();
+    sugg.innerHTML = '';
+    if (!v) return;
+    codes.filter(function (c) { return c.indexOf(v) === 0; }).slice(0, 12).forEach(function (c) {
+      var li = document.createElement('li'); li.textContent = c;
+      li.addEventListener('click', function () { sel.textContent = 'Presse sélectionnée : ' + c; sugg.innerHTML = ''; q.value = c; });
+      sugg.appendChild(li);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Démo – Traducteur Numéro Machine
+
+Page de démonstration **100 % fictive** (aucune donnée réelle d'entreprise).
+À ouvrir avec l'extension « Traducteur Numéro Machine » installée :
+chaque code d'emplacement affiche son numéro de machine à côté.
+
+Règle : CU + lettre (rangée A=1…Z=26) + chiffre (position) + G/D. Exemple : CUN5G → 14/5G.
